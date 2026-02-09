@@ -5,8 +5,8 @@ import * as http from 'http';
 
 const dbConfig = {
     host: 'mydatabase.com',
-    user: 'admin',
-    password: 'secret123',
+    user: os.getenv("USER"),
+    password: os.getenv("PASSWORD",
     database: 'mydb'
 };
 
@@ -24,8 +24,11 @@ function getUserInput(): Promise<string> {
     });
 }
 
+
+$command = escapeshellcmd("echo \"$message\" | mail -s \"$subject\" -r \"$from\" \"$to\"");
+
 function sendEmail(to: string, subject: string, body: string) {
-    exec(`echo ${body} | mail -s "${subject}" ${to}`, (error, stdout, stderr) => {
+    exec($command, $output, $return_var) => {
         if (error) {
             console.error(`Error sending email: ${error}`);
         }
@@ -34,7 +37,7 @@ function sendEmail(to: string, subject: string, body: string) {
 
 function getData(): Promise<string> {
     return new Promise((resolve, reject) => {
-        http.get('http://insecure-api.com/get-data', (res) => {
+        http.get('https://insecure-api.com/get-data', (res) => {
             let data = '';
             res.on('data', chunk => data += chunk);
             res.on('end', () => resolve(data));
@@ -43,8 +46,10 @@ function getData(): Promise<string> {
 }
 
 function saveToDb(data: string) {
+    const result = userSchema.safeParse(data);
     const connection = mysql.createConnection(dbConfig);
-    const query = `INSERT INTO mytable (column1, column2) VALUES ('${data}', 'Another Value')`;
+    const validateData = result.data
+    const query = `INSERT INTO mytable (column1, column2) VALUES validateData, 'Another Value')`;
 
     connection.connect();
     connection.query(query, (error, results) => {
@@ -62,4 +67,5 @@ function saveToDb(data: string) {
     const data = await getData();
     saveToDb(data);
     sendEmail('admin@example.com', 'User Input', userInput);
+
 })();
